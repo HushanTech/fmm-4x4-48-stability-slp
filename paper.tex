@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Breaking the $\gamma_{\max} = 128$ Stability Barrier, Factored Linear Complexity, and Lean 4 Subspace Obstructions for $\langle 4,4,4 \rangle : 48$ Matrix Multiplication}
+\author{Ziping Li\\\small Hushan Tech\\\small \texttt{ares@hushantech.com}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present verified constructive and structural advances on exact small matrix multiplication algorithms over $\mathbb{Q}$ and $\mathbb{Z}$, accompanied by standalone pure-Python/rational verification and machine-checked Lean~4.36.0 proofs (\texttt{0 sorry}, \texttt{0 native\_decide}, standard axioms only). First, by escaping the classical De Groote $\mathrm{GL}_4(\mathbb{R})^3$ symmetry orbit of \texttt{accurate-Ginfinf128} ($\gamma_{\max} = 128$), we obtain exact $\langle 4,4,4 \rangle : 48$ schemes over $\mathbb{Q}$ reaching $\gamma_{\max} = 25089021/209503 \approx 119.754949$, a pure dyadic $\mathbb{Z}[1/4]$ scheme with exact integer growth factor $\gamma_{\max} = 120$, a scheme with $\gamma_{\max} = 111624/905 \approx 123.341436$ that simultaneously improves upon \texttt{accurate-Ginfinf128} in $\gamma_{\max}$, $G_{\infty,2}$, total amplification $\mathrm{amp}_{\mathrm{sum}}$, and nonzero count ($\mathrm{nnz} = 864$ vs.\ $976$), and a pure dyadic scheme cutting $\mathrm{amp}_{\mathrm{sum}}$ from $2048$ to $1400$ ($-31.64\%$) at $\gamma_{\max} = 125$. Second, using invertible basis factorizations over $\mathbb{Z}[1/2]$ and exact instruction-level straight-line program (SLP) synthesis with zero hidden operations, we lower $\langle 4,4,4 \rangle : 48$ one-level factored complexity at $d=(16,16,16)$ to $168 + 36 = 204$ linear operations ($\det(\Phi_A) = -1/4$, $\det(\Phi_B) = 1/4$, $\det(\Phi_C) = -1$) and at $d=(24,24,32)$ to $96 + 119 = 215$ linear operations (vs.\ $212$ and $237$ in \texttt{jgdumas/plinopt}), compress pure-$\mathbb{Z}$ $\langle 5,5,5 \rangle : 93$ ($\mathrm{nnz} = 968$) to $342$ exact integer additions, and tighten upstream $\langle 4,4,4 \rangle : 48$ SLPs for \texttt{accurate-Ginfinf128} ($284$ ops) and \texttt{sparse-nnz616} ($210$ ops). Third, we formalize conditional rank and lifting obstructions in Lean~4.36.0, proving that AlphaTensor's rank-47 $\mathbb{F}_2$ scheme admits no $\mathbb{Z}/4\mathbb{Z}$ or $\mathbb{Z}$ lift and that the fixed De Groote residual tensor $T_{\mathrm{res},16}$ (together with its $8 \times 8 \times 8$ Tucker projection $T_8$) satisfies $\mathrm{rank}_{\mathbb{F}_2}(T_8) \ge 16$ and $\mathrm{rank}_{\mathbb{Z}}(T_{\mathrm{res},16}) \ge 16$.
+\end{abstract}
+
+\section{Introduction and Scope}
+Over fields of characteristic zero, the bilinear rank of $4 \times 4$ matrix multiplication $\langle 4,4,4 \rangle$ is bounded above by $48$ via fractional schemes over $\mathbb{Q}[1/2]$ \cite{plinopt,dumas2026}. Two complementary questions govern their practical numerical quality and algebraic structure: (i) how tightly the entrywise amplification factors $\gamma_{\max} = G_{\infty,\infty}$ and total linear operation count can be reduced without sacrificing exactness over $\mathbb{Q}$, and (ii) why natural $\mathbb{F}_2$ rank-$47$ schemes (such as AlphaTensor's modulo-$2$ decomposition \cite{fawzi2022}) and standard $32 + 16$ De Groote residual splits resist pure-integer $\mathbb{Z}$ completion.
+
+This paper documents verified computational witnesses and formal Lean~4.36.0 proofs answering both questions within explicit, machine-checked boundaries. Every rational matrix, SLP trace, and Lean module in the companion repository \url{https://github.com/HushanTech/fmm-4x4-48-stability-slp} has been independently verified from scratch.
+
+\section{Summary of Verified Results}
+
+\begin{table}[h]
+\centering
+\caption{Exact $\langle 4,4,4 \rangle : 48$ ($\mathbb{Q}$) stability witnesses verified against all $4{,}096$ Brent equations.}
+\label{tab:stability}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Scheme & $\gamma_{\max} = G_{\infty,\infty}$ & $\mathrm{amp}_{\mathrm{sum}}$ & $G_{\infty,2}$ & $\mathrm{nnz}$ & $\mathrm{lcm\_den}$ & Artifact \\
+\midrule
+Upstream \texttt{accurate-Ginfinf128} & $128.000000$ & $2048.00$ & $24.000$ & $976$ & $2$ & \texttt{upstream\_ref\_...\_128\_Q} \\
+Minimum $\gamma_{\max}$ & $\mathbf{119.754949}$ & $1491.83$ & $58.181$ & $928$ & $419006$ & \texttt{gamma\_119p755\_min\_Q} \\
+Small-denom $<120$ ($1078/9$) & $119.777778$ & $1480.89$ & $56.778$ & $928$ & $12$ & \texttt{gamma\_119p78\_lcm12\_Q} \\
+Pure dyadic integer $120$ & $\mathbf{120.000000}$ & $1920.00$ & $27.000$ & $1000$ & $\mathbf{4}$ & \texttt{gamma\_120\_dyadic\_lcm4\_Q} \\
+Multi-norm dominator ($111624/905$) & $123.341436$ & $1948.36$ & $\mathbf{23.884}$ & $\mathbf{864}$ & $5430$ & \texttt{gamma\_123p34\_all5\_Q} \\
+Pure dyadic min $\mathrm{amp}_{\mathrm{sum}}$ & $125.000000$ & $\mathbf{1400.00}$ & $41.250$ & $928$ & $8$ & \texttt{amp\_1400\_dyadic\_lcm8\_Q} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Exact SLP linear operation counts verified instruction-by-instruction ($0$ hidden ops).}
+\label{tab:slp}
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+Format & Field / Architecture & Conv.\ Ops & Res.\ Ops & Total Ops & Notes \\
+\midrule
+$\langle 4,4,4 \rangle : 48$ & $\mathbb{Q}[1/2]$ factored $d=(16,16,16)$ & $36$ & $168$ & $\mathbf{204}$ & $\det(\Phi_A,\Phi_B,\Phi_C) = (-\tfrac{1}{4}, \tfrac{1}{4}, -1)$ \\
+$\langle 4,4,4 \rangle : 48$ & $\mathbb{Q}[1/2]$ factored $d=(24,24,32)$ & $119$ & $96$ & $\mathbf{215}$ & vs.\ $237$ in \texttt{PLinOpt 203-24-24-32} \\
+$\langle 4,4,4 \rangle : 48$ & $\mathbb{Q}[1/2]$ standard (\texttt{accurate-128}) & --- & --- & $\mathbf{284}$ & Preserves $\gamma_{\max}=128$, $\mathrm{nnz}=976$ \\
+$\langle 4,4,4 \rangle : 48$ & $\mathbb{Q}[1/2]$ standard (\texttt{sparse-616}) & --- & --- & $\mathbf{210}$ & Preserves $\mathrm{nnz}=616$ \\
+$\langle 5,5,5 \rangle : 93$ & $\mathbb{Z}$ standard ($93+90+159$) & --- & --- & $\mathbf{342}$ & $0$ shifts/negs; $\mathrm{nnz}=968$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Non-De-Groot Stability Constructions}
+Recall the amplification metrics for a bilinear scheme $(U, V, W) \in \mathbb{Q}^{R \times mk} \times \mathbb{Q}^{R \times kn} \times \mathbb{Q}^{R \times mn}$:
+\[
+  \gamma_{\max} = \max_{1 \le c \le mn} \sum_{r=1}^{R} |W_{r,c}| \, \|U_r\|_1 \|V_r\|_1,
+  \qquad
+  \mathrm{amp}_{\mathrm{sum}} = \sum_{c=1}^{mn} \sum_{r=1}^{R} |W_{r,c}| \, \|U_r\|_1 \|V_r\|_1,
+\]
+and $G_{\infty,2} = \max_{c} \sum_{r=1}^{R} |W_{r,c}| \, \|U_r\|_2 \|V_r\|_2$. Prior optimal schemes within the classical De Groote $\mathrm{GL}_4(\mathbb{R})^3$ symmetry orbit hit a barrier at $\gamma_{\max} = 128$ (realized by \texttt{accurate-Ginfinf128} in \texttt{jgdumas/plinopt} \cite{plinopt}). By perturbing along fixed-mode non-De-Groot branches of the bilinear variety and refining exact rational denominators, we break strictly below $128$ across both continuous and dyadic regimes (Table~\ref{tab:stability}). Notably, \texttt{4x4x4\_r48\_gamma\_120\_dyadic\_lcm4\_Q.json} achieves exact $\gamma_{\max} = 120$ using exclusively dyadic scalars in $\{0, \pm \tfrac{1}{4}, \pm \tfrac{1}{2}, \pm 1, \pm 2\}$.
+
+\section{Factored Linear Complexity and $\langle 5,5,5 \rangle : 93$ SLPs}
+Following the factored basis paradigm \cite{dumas2026}, we express $U = \widetilde{U}\Phi_A$, $V = \widetilde{V}\Phi_B$, and $W^T = \Phi_C \widetilde{W}^T$, splitting linear complexity into input/output basis conversions $(\Phi_A, \Phi_B, \Phi_C)$ and residual bilinear products $(\widetilde{U}, \widetilde{V}, \widetilde{W})$.
+For $d=(16,16,16)$, all three $16 \times 16$ change-of-basis matrices are invertible over $\mathbb{Z}[1/2]$, with exact determinants $\det(\Phi_A) = -1/4$, $\det(\Phi_B) = 1/4$, and $\det(\Phi_C) = -1$. Counting every binary add/subtract and explicit dyadic scale instruction (`0` unary negations, `0` both-negative additions), the stage costs are $\Phi_A = 12$ ($10$ adds $+ 2$ scales), $\Phi_B = 14$ ($12$ adds $+ 2$ scales), $\Phi_C = 10$, $\widetilde{U} = 44$, $\widetilde{V} = 44$, and $\widetilde{W}^T = 80$, totaling $36 + 168 = 204$ operations ($-8$ ops vs.\ \texttt{PLinOpt 4x4x4\_48\_203-16} at $169 + 43 = 212$). Similarly, at $d=(24,24,32)$, conversion drops from $141$ to $119$ ops ($96 + 119 = 215$ total vs.\ $237$ upstream).
+
+For pure-integer $\langle 5,5,5 \rangle : 93$, our witness \texttt{5x5x5\_r93\_nnz968\_Z.json} satisfies all $15{,}625$ Brent equations over $\mathbb{Z}$ with entries in $\{-1,0,1\}$ and $\mathrm{nnz} = 300 + 343 + 325 = 968$; common-subexpression compilation yields a $342$-addition pure-$\mathbb{Z}$ SLP ($93 + 90 + 159$) with zero shifts or output negations.
+
+\section{Machine-Checked Lean 4 Obstructions}
+Three standalone Lean~4.36.0 modules in \texttt{lean/} formalize structural barriers without \texttt{sorry}, \texttt{native\_decide}, or custom axioms (verified via \texttt{lean} and \texttt{leanchecker -v}, using only \texttt{[propext, Classical.choice, Quot.sound]}):
+\begin{itemize}
+  \item \texttt{HenselObstruction4x4x4.lean}: Verifies all $4{,}096$ mod-$2$ Brent equations for AlphaTensor's rank-$47$ $\mathbb{F}_2$ decomposition and proves that it admits no $\mathbb{Z}/4\mathbb{Z}$ or $\mathbb{Z}$ Hensel lift.
+  \item \texttt{DyadicObstruction4x4x4.lean}: Formalizes dyadic $k_r$ parity invariants and the multilinear Tucker projection rank lemma, establishing $\mathrm{rank}_{\mathbb{F}_2,\mathbb{Z}}(T_{\mathrm{res},16}) \ge 12$.
+  \item \texttt{SubspaceObstruction4x4x4.lean}: Combines an exact $1{,}351$-node orbital integer Farkas certificate tree over the $384$-element $B_4$ Weyl symmetry group of the $8 \times 8 \times 8$ Tucker projection $T_8$ to prove \texttt{T8\_rank\_F2\_ge\_16} ($\mathrm{rank}_{\mathbb{F}_2}(T_8) \ge 16$) and \texttt{Tres16\_rank\_F2\_and\_Z\_ge\_16} ($\mathrm{rank}_{\mathbb{F}_2}(T_{\mathrm{res},16}) \ge 16$ and $\mathrm{rank}_{\mathbb{Z}}(T_{\mathrm{res},16}) \ge 16$), alongside pairwise irreducibility of all $1{,}081$ pairs in AlphaTensor-$47$.
+\end{itemize}
+
+\section{Independent Verification and Explicit Scope Limitations}
+\begin{enumerate}
+  \item \textbf{Excluded Prior Candidate}: Early exploratory $\gamma_{\max} = 132$ ($\mathrm{lcm} = 2$) variants inside the De Groote orbit of \texttt{accurate\_261} do not improve upon \texttt{accurate-Ginfinf128} ($\gamma_{\max} = 128$) and are excluded; only the non-De-Groot constructions in Table~\ref{tab:stability} break below $128$.
+  \item \textbf{Local vs.\ Global Lean 4 Bounds}: Our Lean~4 theorems prove exact rank and lifting obstructions on the fixed De Groote residual tensor $T_{\mathrm{res},16}$ (via its Tucker projection $T_8$) and on AlphaTensor's fixed $\mathbb{F}_2$ scheme. They do \emph{not} establish an unconditional global rank lower bound over unrestricted $\langle 4,4,4 \rangle$ decompositions.
+  \item \textbf{Raw vs.\ Compiled Counts for $\langle 5,5,5 \rangle : 93$}: Because row-wise vs.\ column-wise naive addition counts differ for $W$ ($689$ vs.\ $757$), we report the unambiguous total nonzeros ($\mathrm{nnz} = 968$) and the exact compiled SLP count ($342$ additions).
+  \item \textbf{Cold Replay}: Running \texttt{python3 -B verify\_all.py} independently verifies all $4{,}096$ / $15{,}625$ Brent equations, exact rational stability norms, SLP stage compositions, and determinants.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{dumas2026}
+J.-G. Dumas, B. Boyer, C. Pernet, and Z. Sultan,
+\emph{Alternative Basis Matrix Multiplication: Exact Complexity and Factored Straight-Line Programs},
+arXiv:2609.12027v2, 2026.
+
+\bibitem{plinopt}
+J.-G. Dumas, C. Pernet, et al.,
+\emph{PLinOpt: Parallel Linear Optimizer and Exact Matrix Multiplication Schemes},
+GitHub repository \url{https://github.com/jgdumas/plinopt}, 2026.
+
+\bibitem{fawzi2022}
+A. Fawzi, M. Balog, A. Huang, et al.,
+\emph{Discovering faster matrix multiplication algorithms with reinforcement learning},
+Nature \textbf{610}, 47--53, 2022.
+\end{thebibliography}
+
+\end{document}

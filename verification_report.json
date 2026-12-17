@@ -1,0 +1,172 @@
+{
+  "status": "VERIFIED_ALL_PASS",
+  "witnesses": {
+    "upstream_ref_4x4x4_r48_accurate_Ginfinf128_Q.json": {
+      "rank": 48,
+      "gamma_max_exact": "128",
+      "gamma_max": 128.0,
+      "amp_sum_exact": "2048",
+      "amp_sum": 2048.0,
+      "Ginf2": 24.0,
+      "lcm_den": 2,
+      "nnz_u": 360,
+      "nnz_v": 360,
+      "nnz_w": 256,
+      "nnz_total": 976,
+      "max_abs": "1"
+    },
+    "4x4x4_r48_gamma_119p755_min_Q.json": {
+      "rank": 48,
+      "gamma_max_exact": "25089021/209503",
+      "gamma_max": 119.7549486164876,
+      "amp_sum_exact": "312542136/209503",
+      "amp_sum": 1491.8265418633623,
+      "Ginf2": 58.180752,
+      "lcm_den": 419006,
+      "nnz_u": 360,
+      "nnz_v": 360,
+      "nnz_w": 208,
+      "nnz_total": 928,
+      "max_abs": "173"
+    },
+    "4x4x4_r48_gamma_119p78_lcm12_Q.json": {
+      "rank": 48,
+      "gamma_max_exact": "1078/9",
+      "gamma_max": 119.77777777777777,
+      "amp_sum_exact": "13328/9",
+      "amp_sum": 1480.888888888889,
+      "Ginf2": 56.777778,
+      "lcm_den": 12,
+      "nnz_u": 360,
+      "nnz_v": 360,
+      "nnz_w": 208,
+      "nnz_total": 928,
+      "max_abs": "12"
+    },
+    "4x4x4_r48_gamma_120_dyadic_lcm4_Q.json": {
+      "rank": 48,
+      "gamma_max_exact": "120",
+      "gamma_max": 120.0,
+      "amp_sum_exact": "1920",
+      "amp_sum": 1920.0,
+      "Ginf2": 27.0,
+      "lcm_den": 4,
+      "nnz_u": 360,
+      "nnz_v": 384,
+      "nnz_w": 256,
+      "nnz_total": 1000,
+      "max_abs": "2"
+    },
+    "4x4x4_r48_gamma_123p34_all5_Q.json": {
+      "rank": 48,
+      "gamma_max_exact": "111624/905",
+      "gamma_max": 123.3414364640884,
+      "amp_sum_exact": "15869408/8145",
+      "amp_sum": 1948.3619398403928,
+      "Ginf2": 23.884496,
+      "lcm_den": 5430,
+      "nnz_u": 264,
+      "nnz_v": 344,
+      "nnz_w": 256,
+      "nnz_total": 864,
+      "max_abs": "50"
+    },
+    "4x4x4_r48_amp_1400_dyadic_lcm8_Q.json": {
+      "rank": 48,
+      "gamma_max_exact": "125",
+      "gamma_max": 125.0,
+      "amp_sum_exact": "1400",
+      "amp_sum": 1400.0,
+      "Ginf2": 41.25,
+      "lcm_den": 8,
+      "nnz_u": 360,
+      "nnz_v": 360,
+      "nnz_w": 208,
+      "nnz_total": 928,
+      "max_abs": "4"
+    },
+    "5x5x5_r93_nnz968_Z.json": {
+      "rank": 93,
+      "gamma_max_exact": "741",
+      "gamma_max": 741.0,
+      "amp_sum_exact": "3617",
+      "amp_sum": 3617.0,
+      "Ginf2": 161.820497,
+      "lcm_den": 1,
+      "nnz_u": 300,
+      "nnz_v": 343,
+      "nnz_w": 325,
+      "nnz_total": 968,
+      "max_abs": "1"
+    }
+  },
+  "slps": {
+    "4x4x4_r48_Q_d16_factored_204_slp.json": {
+      "conversion_ops": 36,
+      "residual_ops": 168,
+      "total_ops": 204,
+      "dets": {
+        "Phi_A": "-1/4",
+        "Phi_B": "1/4",
+        "Phi_C": "-1"
+      }
+    },
+    "4x4x4_r48_Q_d24_24_32_factored_215_slp.json": {
+      "conversion_ops": 119,
+      "residual_ops": 96,
+      "total_ops": 215,
+      "dets": {}
+    },
+    "5x5x5_r93_Z_342_slp.json": {
+      "total_ops": 342,
+      "metrics": {
+        "rank": 93,
+        "gamma_max_exact": "741",
+        "gamma_max": 741.0,
+        "amp_sum_exact": "3617",
+        "amp_sum": 3617.0,
+        "Ginf2": 161.820497,
+        "lcm_den": 1,
+        "nnz_u": 300,
+        "nnz_v": 343,
+        "nnz_w": 325,
+        "nnz_total": 968,
+        "max_abs": "1"
+      }
+    },
+    "4x4x4_r48_accurate_Ginfinf128_284_slp.json": {
+      "total_ops": 284,
+      "metrics": {
+        "rank": 48,
+        "gamma_max_exact": "128",
+        "gamma_max": 128.0,
+        "amp_sum_exact": "2048",
+        "amp_sum": 2048.0,
+        "Ginf2": 24.0,
+        "lcm_den": 2,
+        "nnz_u": 360,
+        "nnz_v": 360,
+        "nnz_w": 256,
+        "nnz_total": 976,
+        "max_abs": "1"
+      }
+    },
+    "4x4x4_r48_sparse_nnz616_210_slp.json": {
+      "total_ops": 210,
+      "metrics": {
+        "rank": 48,
+        "gamma_max_exact": "292",
+        "gamma_max": 292.0,
+        "amp_sum_exact": "2480",
+        "amp_sum": 2480.0,
+        "Ginf2": 68.218015,
+        "lcm_den": 2,
+        "nnz_u": 200,
+        "nnz_v": 200,
+        "nnz_w": 216,
+        "nnz_total": 616,
+        "max_abs": "2"
+      }
+    }
+  }
+}

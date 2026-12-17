@@ -1,0 +1,10 @@
+lean/build/
+lean/.lake/
+__pycache__/
+*.pyc
+*.aux
+*.log
+*.out
+*.toc
+PUBLISH_HANDOFF.md
+fmm_publish_bundle.tar.gz

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use these verified matrix multiplication schemes, SLPs, or Lean 4 formal proofs, please cite this repository."
+title: "Breaking the gamma_max = 128 Stability Barrier, Factored Linear Complexity, and Lean 4 Subspace Obstructions for <4,4,4>:48 Matrix Multiplication"
+authors:
+  - family-names: "Li"
+    given-names: "Ziping"
+    affiliation: "Hushan Tech"
+    email: "ares@hushantech.com"
+repository-code: "https://github.com/HushanTech/fmm-4x4-48-stability-slp"
+license: "MIT"
+version: "1.0.0"
+date-released: "2026-12-17"
+keywords:
+  - matrix multiplication
+  - bilinear complexity
+  - straight-line programs
+  - numerical stability
+  - Lean 4

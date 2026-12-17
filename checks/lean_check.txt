@@ -1,0 +1,65 @@
+=== Forbidden-token scan (excluding comments) ===
+OK clean (code): HenselObstruction4x4x4.lean
+OK clean (code): DyadicObstruction4x4x4.lean
+OK clean (code): SubspaceObstruction4x4x4.lean
+=== Compile & leanchecker -v ===
+--- Building HenselObstruction4x4x4 ---
+'mod4_bilinear_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'alphatensor_r47_valid_mod2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'alphatensor_r47_no_mod4_or_Z_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+--- Checking HenselObstruction4x4x4 with leanchecker -v ---
+replaying HenselObstruction4x4x4
+--- Building DyadicObstruction4x4x4 ---
+'dyadic_balancing_k_r_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'dyadic_balancing_trilinear_invariant' depends on axioms: [propext, Quot.sound]
+'deficit_ge_two_of_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'tucker_projection_rank_int' depends on axioms: [propext, Quot.sound]
+'tucker_projection_rank_mod2' depends on axioms: [propext, Quot.sound]
+'dumas_k_max_eq_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'dumas_8x_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'dumas_top8_cancel_mod2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'degroot_partition_k_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+'degroot_res16_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'degroot_32_plus_res16_eq_brent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'proj_2G0_eq_T4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'no_F2_rank4_decomp_2G0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'rank_F2_and_Z_2G0_ge_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'proj_Tres16_eq_T8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T8_all_255_slices_det4_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'invertible_4x4_minor_implies_codeword_weight_ge_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'binary_griesmer_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T8_F2_code_weight_ge_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T8_rank_F2_ge_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tres16_rank_F2_and_Z_ge_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+--- Checking DyadicObstruction4x4x4 with leanchecker -v ---
+replaying DyadicObstruction4x4x4
+--- Building SubspaceObstruction4x4x4 ---
+'inv_submatrix_mod2_implies_len_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'inv_submatrix_implies_codeword_weight_ge_d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'subspace_averaging_bound' depends on axioms: [propext, Quot.sound]
+'orth_col_in_all_rank8_3d_subspace_forces_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'disjoint_subspace_slack0_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'farkasTree_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'degroot_res16_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'degroot_32_plus_res16_eq_brent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'proj_Tres16_eq_T8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T8_mode1_rank_F2_ge_14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T8_mode2_rank_F2_ge_14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T8_mode3_rank_F2_ge_14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T8_slice_rank_hist_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T8_all_255_exact_code_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T8_rank_F2_ge_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tres16_rank_F2_and_Z_ge_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'alphatensor_4x4x4_r47_F2_exact_brent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'alphatensor_r47_all_1081_pairs_rank_ge_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'cross_disjoint_slack1_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'unfold2d_submatrix_implies_union_weight_ge_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'benes_idx_presAct_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'swarHighSub20_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'orbitalFarkasTree_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T8_all_192_unfold2d_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T8_rank_F2_ge_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tres16_rank_F2_and_Z_ge_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+--- Checking SubspaceObstruction4x4x4 with leanchecker -v ---
+replaying SubspaceObstruction4x4x4
+LEAN_ALL_PASS modules=3
