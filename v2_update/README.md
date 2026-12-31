@@ -1,28 +1,50 @@
-# Fast Matrix Multiplication Bilinear Schemes & SLPs (v2.0: 4x4:48 Dyadic gamma=117.75, 5x5:93 315-Step Integer SLP, Lean 4.36.0)
+# Rational and pure-dyadic `<4,4,4>:48` stability, factored SLPs, and `<5,5,5>:93` integer SLP
 
-**Author:** Zining Li (`Independent Researcher`, GitHub: `@kingsgold`)  
-**Target Repository:** <https://github.com/HushanTech/fmm-4x4-48-stability-slp>  
-**Release:** `v2.0.0` (`2026-12-31`)  
-**License:** MIT (code) / CC-BY-4.0 (documentation and certificates)  
+Zining Li, Independent Researcher. Verification supplement, version 2.0.0.
 
-## Summary of Verified Results
+## Replay
 
-Version 2.0.0 upgrade adding audited `r10_codex`–`r12_codex` exact algebraic witnesses:
-- **4x4:48 pure-dyadic growth factor `gamma ~ 117.74951897` (< 120)** (`r12_codex`, plus compact denominator-2048 witness `gamma = 1004284279/8388608 ~ 119.7200` and pure-Init Lean 4.36.0 proof).
-- **4x4:48 decomposed 202-step SLP** (`r10_codex`, noting recursive constant prefers the 204-step `v1` baseline due to residual +6 steps).
-- **5x5:93 integer SLP compressed to 315 additions/subtractions** (`r11_codex`: 81 left + 85 right + 149 output, exact coefficients in `{0, +/-1}`, no shifts/extra negations/dead instructions).
+Use Linux x86-64 (or any 64-bit platform) with Python 3.10 or later (standard
+library only) and the official Lean 4.36.0 distribution including `leanchecker`.
+The file `lean-toolchain` pins `leanprover/lean4:v4.36.0`. No downloads, GPU,
+search, or external Python packages are required. From this directory:
 
-## Honest Scope & Open Boundaries
+```sh
+BIN=$(dirname "$(elan which lean)")
+env -i PATH="$BIN:/usr/bin:/bin" python3 -I -B verify_all.py
+```
 
-Reports exact algebraic growth factor gamma and integer op counts; floating-point wall-clock speed and rounding error benchmarks are not claimed for the large-denominator (2^104) dyadic witness.
+The script compiles and checks all certificates inside a fresh temporary
+directory, prints JSON status lines, and exits 0 only after the final line
+reports `"test": "complete", "all_passed": true`.
 
-## Hygiene & Cold-Audit Record
+## Contents and scope
 
-- Packaged clean source/certificate files: `96` (558,161 bytes uncompressed; `6` `.lean` files scanned).
-- Privacy/internal-path hits: `0` | Compiled binary hits: `0` | Forbidden Lean token hits (`sorry`/`admit`/`native_decide`/`axiom`): `0`.
-- Local standalone check on staged bundle: `SYNTAX_AND_JSON_PASS` (`py_checked=39 err=0, json_checked=12 err=0; upstream cold audit receipts all_passed=True.`).
-- Lean 4.36.0 / 4.37.1 proofs were previously cold-checked with `lean --trust=0` / `leanchecker -v` in isolated single-core verification runs.
+- `certificates/`: exact rational and pure-dyadic `<4,4,4>:48` decompositions
+  (`base_fam1_gamma120.json`, `gamma_Q.json`, `efficient_Q.json`,
+  `compact_Q.json`, `small_Q.json`, `dyadic_compact.json`,
+  `dyadic_compact_basis.json`, `dyadic_low.json`, `dyadic_low_basis.json`),
+  two factored `d=(16,16,16)` SLPs (`factored_202_174.json`,
+  `factored_203_173.json`), and one `<5,5,5>:93` integer SLP
+  (`slp_5x5_315.json`).
+- `lean/`: seven Lean 4.36.0 modules (`Algebraic.lean`, `Sharp.lean`,
+  `Q202.lean`, `Q203.lean`, `Witness5x5.lean`, `Compact.lean`, `Dyadic.lean`,
+  108 theorem declarations total). Six modules import only `Init`;
+  `Sharp.lean` imports `Algebraic`. Every module is compiled with
+  `lean -j1 --trust=0` and replayed with `leanchecker --fresh -v`.
+  All `#print axioms` checks permit only `propext`, `Classical.choice`, and
+  `Quot.sound`; `Compact.bound`, `Dyadic.bound`, `Algebraic.interval`, and
+  `Algebraic.upper` have empty axiom dependencies.
+- `verify_all.py`: checks exact Brent equations by both cleared-denominator
+  matrix-unit evaluation and sparse rational tensor accumulation, verifies
+  basis-transformation identities and invertibility for both pure-dyadic
+  witnesses, verifies SSA legality, stage counts, and determinants for all
+  three SLPs, executes 11 destructive negative controls (9 Python and 2 Lean),
+  and runs the Lean kernel replays.
 
-## Reproduction
+Lean checks the cleared-denominator algebraic identities, interval bounds,
+and pure-dyadic output growth bounds. The grouping reduction to the four-row
+matrix, real-root uniqueness, floating-point rounding error behavior, and
+global rank/addition optimality lie outside the Lean proofs.
 
-Inspect the per-round subdirectories included here and run their included verification scripts (Python 3 / C++17 / Lean 4.36.0+ as applicable). No proprietary datasets, internal paths, pre-built binaries, or external API keys are required.
+Code: MIT (`LICENSE`). Documentation and certificates: CC BY 4.0.

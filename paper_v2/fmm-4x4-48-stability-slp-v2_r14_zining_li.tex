@@ -1,0 +1,407 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xurl}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Zining Li},
+  pdftitle={Rational and pure-dyadic growth bounds, factored linear programs, and a 315-addition integer program for fast matrix multiplication}}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\title{Rational and pure-dyadic growth bounds, factored linear programs, and a 315-addition integer program for fast matrix multiplication}
+\author{Zining Li\\\small Independent Researcher}
+\date{December 31, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We report verified constructive and structural results for small exact
+matrix multiplication algorithms over $\Q$ and $\Z$. For
+$\langle 4,4,4\rangle:48$ over $\Q$, we prove that under a fixed cyclic
+change of basis with positive rational diagonal scalings and termwise
+balancing, the maximum output growth factor $\gamma$ has infimum equal
+to the unique root $\lambda \in (117,118)$ of
+$(L^2-120L+1952)^2-12288(L+112)=0$; this infimum is irrational and
+unattainable over $\Q$, and explicit witnesses approach it within
+$10^{-12}$. Dropping the diagonal restriction yields two pure-dyadic
+($\Z[1/2]$) $\langle 4,4,4\rangle:48$ decompositions below $\gamma=120$:
+one with $\gamma = 1004284279/8388608 \approx 119.720015$ and common
+denominator $2^{11}$, and one with $\gamma \approx 117.749519$ and
+common denominator $2^{104}$. We also give two factored
+$d=(16,16,16)$ straight-line programs for $\langle 4,4,4\rangle:48$
+using 202 and 203 linear operations (including four divisions by two),
+and a $\langle 5,5,5\rangle:93$ integer straight-line program using 315
+binary additions and subtractions with tensor entries in $\{-1,0,1\}$.
+Seven Lean~4.36.0 modules check cleared-denominator algebraic
+identities, interval bounds, and dyadic growth peaks. Python checks
+exact Brent tensors, basis transformations, and program legality. Rank
+optimality, global addition optimality, and floating-point rounding
+benchmarks remain open. We make no priority claim.
+\end{abstract}
+
+\section{Scope and metrics}
+
+A rank-$R$ bilinear algorithm for $\langle m,k,n\rangle$ matrix
+multiplication over a ring $S$ specifies matrices
+$U \in S^{R \times mk}$, $V \in S^{R \times kn}$, and
+$W \in S^{R \times mn}$ satisfying the Brent equations
+\[
+ \sum_{r=1}^{R} U_{r,(i_1,i_2)} V_{r,(j_1,j_2)} W_{r,(l_1,l_2)}
+ = \delta_{i_1,l_1}\delta_{i_2,j_1}\delta_{j_2,l_2},
+\]
+with row-major indexing $(i_1,i_2) \mapsto i_1 k + i_2$,
+$(j_1,j_2) \mapsto j_1 n + j_2$, and $(l_1,l_2) \mapsto l_1 n + l_2$.
+Strassen initiated subcubic matrix multiplication~\cite{strassen1969}.
+For numerical stability analysis of bilinear schemes, see Ballard et
+al.~\cite{ballard2016} and Dumas, Pernet, and
+Sedoglavic~\cite{dps2024}. Over $\Q$ and $\Z[1/2]$, recent work
+constructs rank-48 algorithms for $\langle 4,4,4\rangle$ and studies
+their accuracy and recursive linear
+complexity~\cite{dps2025,dps2025auto,dps2026acc,dpsst2026}, while
+flip-graph methods explore higher ranks such as
+$\langle 5,5,5\rangle$~\cite{kauers2025}. Version 1.0.0 of the
+accompanying software established rational $\langle 4,4,4\rangle:48$
+witnesses below $\gamma = 128$, a pure-dyadic baseline at $\gamma=120$,
+and a factored $d=(16,16,16)$ program using 204 operations~\cite{v1release}.
+
+We measure maximum output growth by the exact rational quantity
+\[
+ \gamma = \max_{0 \le j < mn} \sum_{r=1}^{R}
+          \|U_r\|_1 \, \|V_r\|_1 \, |W_{r,j}|.
+\]
+Smaller $\gamma$ lowers the worst-case entrywise growth factor bound;
+it does not replace floating-point error measurements on hardware.
+All comparisons below refer to the frozen v1.0.0 baselines unless
+explicitly attributed to a cited source.
+
+\section{Exact growth infimum on a fixed cyclic family}
+
+Start from the one-parameter rational family with parameter $t=|s|>0$
+and fixed cyclic change of basis $(X,Y_0,I)$ used in the v1.0.0
+baseline~\cite{v1release}. Allow arbitrary positive rational diagonal
+scalings on the three factor sides and termwise rescalings whose three
+scalars multiply to one.
+
+\begin{theorem}\label{thm:infimum}
+Within this fixed cyclic basis, positive diagonal scaling, and termwise
+balancing class, the infimum of $\gamma$ is the unique root
+$\lambda \in (117,118)$ of
+\[
+ \Delta(L) = (L^2 - 120L + 1952)^2 - 12288(L + 112) = 0.
+\]
+More precisely,
+\[
+ 117.688863630551158227932956670640
+ < \lambda <
+ 117.688863630551158227932956670641.
+\]
+No rational witness in this class attains $\lambda$, whereas rational
+parameters approach $\lambda$ arbitrarily closely.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For positive weights $y = (u,v,w,z)$ with unit scalings on the other
+two sides, the column growth factors equal $(Ky)_i / y_i$, where
+\[
+ K = \begin{pmatrix}
+ 42+32t^2 & 4/t+152t & 4/t+32t & 26+32t^2\\
+ 3/t+16t & 28 & 16 & 3/t+16t\\
+ 3/t+56t & 36+128t^2 & 24 & 3/t+56t\\
+ 26+32t^2 & 4/t+152t & 4/t+32t & 42+32t^2
+ \end{pmatrix}.
+\]
+Under three-sided diagonal scaling, the arithmetic-geometric mean
+inequality eliminates the other two diagonal weights across balanced
+term groups and replaces the outer pair $(u,z)$ by $\sqrt{uz}$, yielding
+$\gamma \ge \max_i (K\bar y)_i / \bar y_i$ for
+$\bar y = (\sqrt{uz}, v, w, \sqrt{uz})$.
+
+Suppose $Ky \le Ly$ with $L > 28$. Adding the first and fourth rows
+and setting $b = (u+z, 2v, 2w)^T$ gives $Mb \le Lb$, where
+\[
+ M = \begin{pmatrix}
+ 68+64t^2 & 4/t+152t & 4/t+32t\\
+ 6/t+32t & 28 & 16\\
+ 6/t+112t & 36+128t^2 & 24
+ \end{pmatrix}.
+\]
+The second and third rows force the $(1,1)$-cofactor of $LI-M$ to be
+positive, and the other two first-column cofactors are strictly positive
+by inspection. Weighting the three inequalities by these positive
+cofactors yields $\det(LI-M) \ge 0$. Writing $x = t^2$, direct expansion
+gives
+\[
+ x\det(LI-M) = -L\bigl[64(L+112)x^2 - (L^2-120L+1952)x + 48\bigr].
+\]
+When $\Delta(L) < 0$, the bracketed quadratic is strictly positive for
+all real $x$, a contradiction. Shifting $L = 117 + y$ shows $\Delta(117)<0$,
+all higher coefficients in $y$ are positive, and $\Delta(118)>0$, so
+$\lambda \in (117,118)$ exists and is unique. Since $\Delta$ is monic
+over $\Z$ and has no integer root in $(117,118)$, $\lambda$ is
+irrational and cannot equal the maximum of 16 rational output growth
+factors.
+
+Conversely, setting
+$x_* = (\lambda^2-120\lambda+1952)/(128(\lambda+112)) \in (0,1/16)$,
+$t_* = \sqrt{x_*}$, $u = z = 1$, and solving the second and third row
+equalities yields a positive real vector where all four rows attain
+$\lambda$. Continuity of the matrix entries and density of $\Q_{>0}$
+show that rational parameters approximate $\lambda$ arbitrarily closely.
+
+The Lean~4.36.0 modules \texttt{Algebraic.lean} and \texttt{Sharp.lean}
+verify the cleared-denominator polynomial factorization, positivity of
+the cofactors, the exclusion theorem \texttt{obstruction} for any
+$L = N/D > 28$ with $\Delta(L) < 0$, the interval sign change at
+scale $10^{30}$ (\texttt{interval}), the lower bound
+(\texttt{strict\_floor}), and an explicit positive integer witness at the
+upper endpoint (\texttt{upper}). The grouping reduction, real-root
+uniqueness, and density limit are proved on paper above.
+\end{proof}
+
+Table~\ref{tab:rational} lists four rational witnesses included in the
+verification archive. All satisfy the exact Brent equations over $\Q$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Witness & $\gamma$ & Denominator lcm & Max $|$numerator$|$ \\
+\midrule
+\texttt{gamma\_Q} & $117.688863630551158227\ldots$ & 81 digits & 25 digits \\
+\texttt{efficient\_Q} & $117.688863630551244597\ldots$ & 35 digits & 325,073,665,236 \\
+\texttt{compact\_Q} & $3185/27 \approx 117.962963$ & 144 & 16 \\
+\texttt{small\_Q} & $591/5 = 118.2$ & 40 & 8 \\
+\bottomrule
+\end{tabular}
+\caption{Rational $\langle 4,4,4\rangle:48$ witnesses. The first two
+use the fixed cyclic basis near $\lambda$; the last two trade growth
+factor for small denominators.}
+\label{tab:rational}
+\end{table}
+
+\section{Pure-dyadic $\langle 4,4,4\rangle:48$ witnesses below 120}
+
+Leaving the diagonal scaling restriction permits pure-dyadic
+($\Z[1/2]$) transformations that reduce $\gamma$ below the v1.0.0
+baseline of 120. View each rank-one term as three $4\times 4$ matrices
+$(A,B,C) = (U,V,W^T)$. Starting from the pure-dyadic $s=1/4$ baseline
+(\texttt{base\_fam1\_gamma120.json}, denominator lcm $4$), apply a
+cyclic basis change
+\[
+ U' = P B Z^{-1}, \qquad V' = Z C X^{-1}, \qquad W' = (X A P^{-1})^T,
+ \qquad P = MY,
+\]
+with invertible matrices $X,Y,Z,M$ over $\Z[1/2]$, $\det(M)=1$, and
+termwise power-of-two scalings $2^{e_{r,1}}, 2^{e_{r,2}}, 2^{e_{r,3}}$
+satisfying $e_{r,1} + e_{r,2} + e_{r,3} = 0$.
+
+\begin{theorem}\label{thm:dyadic}
+There exist pure-dyadic $\langle 4,4,4\rangle:48$ decompositions over
+$\Z[1/2]$ with exact maximum output growth factor strictly below $120$,
+summarized in Table~\ref{tab:dyadic}.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Witness & Exact or decimal $\gamma$ & Denominator lcm & Max $|$numerator$|$ \\
+\midrule
+\texttt{base\_fam1\_gamma120} & $120$ & $4 = 2^2$ & $2$ \\
+\texttt{dyadic\_compact} & $1004284279/8388608 \approx 119.720015$ & $2048 = 2^{11}$ & $823{,}675$ \\
+\texttt{dyadic\_low} & $117.749518970248508752\ldots$ & $2^{104}$ & 47 digits \\
+\bottomrule
+\end{tabular}
+\caption{Pure-dyadic $\langle 4,4,4\rangle:48$ witnesses over $\Z[1/2]$.
+The low-growth witness has a 32-decimal-digit power-of-two denominator
+and is reported as an exact $\gamma$ bound rather than a hardware kernel.}
+\label{tab:dyadic}
+\end{table}
+
+For \texttt{dyadic\_compact}, the mixing matrix $M$ equals $1/1024$
+times the integer matrix with rows $(656,-16,-4,0)$, $(-8,1277,0,0)$,
+$(-8,0,1282,0)$, and $(0,0,0,1024)$. For \texttt{dyadic\_low}, $M$ is
+constructed from three embedded determinant-one $2\times 2$ blocks over
+$\Z[1/2]$ with off-diagonal entry $h=2^{-22}$ approximating power
+iteration weights truncated to multiples of $2^{-44}$.
+
+The verifier checks both witnesses on all 256 matrix-unit pairs using
+cleared-denominator integer arithmetic, confirms the sparse rational
+Brent tensor, verifies power-of-two denominators, and checks all 144
+matrix-transform equations and 48 scale-balance triples against the
+baseline. The Lean~4.36.0 modules \texttt{Compact.lean} and
+\texttt{Dyadic.lean} prove symbolic correctness (\texttt{correct}) for
+arbitrary integer matrix inputs after clearing denominators $D = 2^{11}$
+and $D = 2^{104}$, and prove the exact growth peak theorems
+(\texttt{bound}):
+$1028387101696 < 120 \cdot (2^{11})^3$ and
+\begin{center}
+\scriptsize
+$982466585962398768126972323236749908704984073251780647890711225588517579894454853311777271185408 < 120 \cdot (2^{104})^3$,
+\end{center}
+with empty axiom dependencies.
+
+\section{Factored linear programs and a 315-addition $\langle 5,5,5\rangle:93$ program}
+
+A factored straight-line program (SLP) decomposes the three linear maps
+of $\langle 4,4,4\rangle:48$ through intermediate dimensions
+$(d_A,d_B,d_C)=(16,16,16)$ as
+$U^T = \widetilde U \Phi_A$, $V^T = \widetilde V \Phi_B$, and
+$W^T = \Phi_C \widetilde W^T$. Residual operations count
+$\widetilde U$, $\widetilde V$, and $\widetilde W^T$; conversion
+operations count $\Phi_A$, $\Phi_B$, and $\Phi_C$. Every instruction is
+either a signed binary addition $s_1 x_1 + s_2 x_2$ with
+$(s_1,s_2) \in \{(1,1),(1,-1),(-1,1)\}$ or multiplication by $1/2$.
+No unary negations, double-negative additions, or dead instructions are
+permitted.
+
+\begin{theorem}\label{thm:slp}
+Table~\ref{tab:factored} gives two exact factored $d=(16,16,16)$ SLPs
+for $\langle 4,4,4\rangle:48$ over $\Q$, reducing single-layer linear
+operations from the v1.0.0 baseline of 204 to 202 and 203.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Program & Stage ops ($\Phi_A,\widetilde U,\Phi_B,\widetilde V,\widetilde W^T,\Phi_C$) & Res. & Conv. & Total & Scales & Lead const. \\
+\midrule
+v1.0.0 baseline~\cite{v1release} & (see v1.0.0 archive) & 168 & 36 & 204 & 4 & $25/4$ \\
+\texttt{factored\_202\_174} & $9,47,9,47,80,10$ & 174 & 28 & 202 & 4 & $103/16$ \\
+\texttt{factored\_203\_173} & $9,47,11,46,80,10$ & 173 & 30 & 203 & 4 & $205/32$ \\
+\bottomrule
+\end{tabular}
+\caption{Factored $d=(16,16,16)$ SLPs for $\langle 4,4,4\rangle:48$.
+Conversion determinants are $(-1/4,1/4,-1)$ for \texttt{factored\_202\_174}
+and $(1/4,1/4,-1)$ for \texttt{factored\_203\_173}. The leading constant
+is $1 + \mathrm{res}/32$.}
+\label{tab:factored}
+\end{table}
+
+The v1.0.0 baseline keeps a smaller recursive leading constant ($25/4$
+versus $103/16$ and $205/32$), so the choice depends on whether a caller
+optimizes single-layer total count or asymptotic recursion constant.
+Lean modules \texttt{Q202.lean} and \texttt{Q203.lean} verify the 16
+cleared-denominator polynomial identities for arbitrary integer inputs.
+
+For $\langle 5,5,5\rangle:93$, we apply unimodular paired basis moves,
+three-term algebraic bridge rewrites, and intermediate-sum deletions to
+produce a signed binary integer SLP.
+
+\begin{theorem}\label{thm:5x5}
+The program \texttt{slp\_5x5\_315.json} computes
+$\langle 5,5,5\rangle$ matrix multiplication using 93 scalar
+multiplications and 315 binary additions and subtractions: 81 in
+\texttt{pre\_A}, 85 in \texttt{pre\_B}, and 149 in \texttt{post\_C}.
+It contains no shifts, no unary negations, no double-negative
+additions, and no dead instructions. Its expanded tensor has entries
+in $\{-1,0,1\}$ with 880 naive additions, leading constant $383/68$,
+and satisfies the exact Brent equations over $\Z$, $\Q$, and $\F_2$.
+\end{theorem}
+
+The Lean module \texttt{Witness5x5.lean} proves all 25 output entry
+identities (\texttt{correct}) for arbitrary integer inputs.
+
+\section{Verification scope and limits}
+
+The verification archive executes \texttt{verify\_all.py} in an isolated
+temporary directory with standard-library Python and Lean~4.36.0.
+It verifies:
+\begin{enumerate}
+\item Exact Brent equations by cleared-denominator matrix-unit
+evaluation and sparse rational tensor accumulation for all seven
+$\langle 4,4,4\rangle:48$ decompositions and the
+$\langle 5,5,5\rangle:93$ program.
+\item All 144 basis-transformation equations, 48 scale-balance triples,
+and invertibility over $\Z[1/2]$ for \texttt{dyadic\_compact} and
+\texttt{dyadic\_low}.
+\item SSA legality, liveness, stage counts, determinants, and sign
+restrictions for all three SLPs.
+\item Eleven destructive negative controls (nine Python and two Lean):
+corrupted $W$ entry, truncated rank, non-dyadic term rescaling,
+singular basis matrix, flipped factored sign, invalid factored SSA
+reference, flipped 5x5 sign, double-negative 5x5 instruction, dead 5x5
+instruction, tightened \texttt{Compact.lean} bound ($120$ to $100$),
+and shifted \texttt{Sharp.lean} upper witness (\texttt{lo+1} to
+\texttt{lo}). Every control fails with its expected error.
+\item Seven Lean~4.36.0 modules (108 theorem declarations total),
+compiled with \texttt{lean -j1 --trust=0} and replayed with
+\texttt{leanchecker --fresh -v}. Six modules import only \texttt{Init};
+\texttt{Sharp.lean} imports \texttt{Algebraic}. Axiom reports contain
+only standard axioms (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}), with empty axiom lists for \texttt{Compact.bound},
+\texttt{Dyadic.bound}, \texttt{Algebraic.interval}, and
+\texttt{Algebraic.upper}.
+\end{enumerate}
+
+The Lean proofs do not formalize the grouping reduction in
+Theorem~\ref{thm:infimum}, real-root uniqueness, JSON parsing, SSA
+counts, or global lower bounds. We do not claim optimal rank for
+$\langle 4,4,4\rangle$ or $\langle 5,5,5\rangle$, optimal addition count
+for any program, or measured floating-point latency and rounding error.
+
+\begingroup\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{ballard2016}
+G. Ballard, A. R. Benson, A. Druinsky, B. Lipshitz, and O. Schwartz,
+Improving the numerical stability of fast matrix multiplication,
+\emph{SIAM Journal on Matrix Analysis and Applications} \textbf{37}
+(2016), no.~4, 1382--1418.
+\href{https://doi.org/10.1137/15M1032168}{doi:10.1137/15M1032168}.
+
+\bibitem{dps2024}
+J.-G. Dumas, C. Pernet, and A. Sedoglavic,
+Strassen's algorithm is not optimally accurate,
+\href{https://arxiv.org/abs/2402.05630v2}{arXiv:2402.05630v2} (2024).
+
+\bibitem{dps2025}
+J.-G. Dumas, C. Pernet, and A. Sedoglavic,
+A non-commutative algorithm for multiplying 4x4 matrices using 48
+non-complex multiplications,
+\href{https://arxiv.org/abs/2506.13242v7}{arXiv:2506.13242v7} (2026).
+
+\bibitem{dps2025auto}
+J.-G. Dumas, C. Pernet, and A. Sedoglavic,
+Towards automated generation of fast and accurate algorithms for
+recursive matrix multiplication,
+\href{https://arxiv.org/abs/2506.19405v1}{arXiv:2506.19405v1} (2025).
+
+\bibitem{dps2026acc}
+J.-G. Dumas, C. Pernet, and A. Sedoglavic,
+A more accurate rational non-commutative algorithm for multiplying 4x4
+matrices using 48 multiplications,
+\href{https://arxiv.org/abs/2603.18699v3}{arXiv:2603.18699v3} (2026).
+
+\bibitem{dpsst2026}
+J.-G. Dumas, C. Pernet, A. Sedoglavic, J. Stapleton, and P. Tichavsk\'y,
+Fast matrix multiplication via recursive $\langle$4x4x4:48$\rangle$
+algorithms into practice,
+\href{https://arxiv.org/abs/2609.12027v2}{arXiv:2609.12027v2} (2026).
+
+\bibitem{kauers2025}
+M. Kauers and I. Wood,
+Consequences of the Moosbauer-Poole algorithms,
+\href{https://arxiv.org/abs/2505.05896}{arXiv:2505.05896} (2025).
+
+\bibitem{strassen1969}
+V. Strassen,
+Gaussian elimination is not optimal,
+\emph{Numerische Mathematik} \textbf{13} (1969), no.~4, 354--356.
+\href{https://doi.org/10.1007/BF02165411}{doi:10.1007/BF02165411}.
+
+\bibitem{v1release}
+Z. Li,
+Breaking the gamma\_max = 128 stability barrier, factored linear
+complexity, and Lean 4 subspace obstructions for $<$4,4,4$>$:48 matrix
+multiplication,
+Software, version 1.0.0, Zenodo (2026).
+\href{https://doi.org/10.5281/zenodo.25334083}{doi:10.5281/zenodo.25334083}.
+\end{thebibliography}
+\endgroup
+\end{document}
