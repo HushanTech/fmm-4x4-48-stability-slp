@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "title": "Fast Matrix Multiplication Bilinear Schemes & SLPs (v2.0: 4x4:48 Dyadic gamma=117.75, 5x5:93 315-Step Integer SLP, Lean 4.36.0)",
+    "upload_type": "software",
+    "publication_date": "2026-12-31",
+    "creators": [
+      {
+        "name": "Li, Zining",
+        "affiliation": "Independent Researcher"
+      }
+    ],
+    "description": "Version 2.0.0 upgrade adding audited `r10_codex`\u2013`r12_codex` exact algebraic witnesses: - **4x4:48 pure-dyadic growth factor `gamma ~ 117.74951897` (< 120)** (`r12_codex`, plus compact denominator-2048 witness `gamma = 1004284279/8388608 ~ 119.7200` and pure-Init Lean 4.36.0 proof). - **4x4:48 decomposed 202-step SLP** (`r10_codex`, noting recursive constant prefers the 204-step `v1` baseline due to residual +6 steps). - **5x5:93 integer SLP compressed to 315 additions/subtractions** (`r11_codex`: 81 left + 85 right + 149 output, exact coefficients in `{0, +/-1}`, no shifts/extra negations/dead instructions). Limitations: Reports exact algebraic growth factor gamma and integer op counts; floating-point wall-clock speed and rounding error benchmarks are not claimed for the large-denominator (2^104) dyadic witness.",
+    "access_right": "open",
+    "license": "mit-license",
+    "keywords": [
+      "fast matrix multiplication",
+      "stability",
+      "straight-line program",
+      "Lean 4",
+      "bilinear complexity"
+    ],
+    "version": "2.0.0",
+    "related_identifiers": [
+      {
+        "identifier": "https://github.com/HushanTech/fmm-4x4-48-stability-slp",
+        "relation": "isSupplementTo",
+        "scheme": "url"
+      }
+    ]
+  }
+}

@@ -37,3 +37,8 @@ Escaping the De Groote $\mathrm{GL}_4(\mathbb{R})^3$ orbit of `jgdumas/plinopt`'
 python3 -B verify_all.py
 bash lean/verify_lean.sh   # Requires Lean v4.36.0 (elan toolchain)
 ```
+
+## Release v2.0.0
+
+<4,4,4>:48 pure-dyadic SLP & <5,5,5>:93 315-step integer SLP (r10-r12_codex). Added verified extension artifacts under `v2_update/` while preserving all earlier release files unchanged.
+See [`v2_update/README.md`](v2_update/README.md) for verification instructions and exact bounds.

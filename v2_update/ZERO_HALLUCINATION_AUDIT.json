@@ -1,0 +1,93 @@
+{
+  "slug": "fmm-4x4-48-stability-slp-v2",
+  "batch": 2,
+  "action": "UPGRADE",
+  "repo": "HushanTech/fmm-4x4-48-stability-slp",
+  "version": "2.0.0",
+  "author": "Zining Li",
+  "source_audits": [
+    {
+      "file": "audit_r10_codex.json",
+      "passed": true,
+      "info": "PASS"
+    },
+    {
+      "file": "audit_r11_codex.json",
+      "passed": true,
+      "info": "PASS"
+    },
+    {
+      "file": "audit_r12_codex.json",
+      "passed": true,
+      "info": "PASS"
+    }
+  ],
+  "source_audits_passed": true,
+  "all_passed": true,
+  "copied_files": 96,
+  "skipped_count": 18,
+  "skipped_sample": [
+    [
+      "r10_codex/STATUS.md",
+      "excluded_name"
+    ],
+    [
+      "r10_codex/audit.py",
+      "privacy:host_r730xd,tool_r730xd_slot"
+    ],
+    [
+      "r10_codex/codex.pid",
+      "excluded_ext:.pid"
+    ],
+    [
+      "r10_codex/codex_prompt.txt",
+      "privacy:home_path,host_r730xd,host_devbox1,tool_r730xd_slot,ip_vtc"
+    ],
+    [
+      "r10_codex/codex_run.log",
+      "excluded_ext:.log"
+    ],
+    [
+      "r10_codex/run.sh",
+      "privacy:host_r730xd,tool_r730xd_slot"
+    ],
+    [
+      "r11_codex/STATUS.md",
+      "excluded_name"
+    ],
+    [
+      "r11_codex/audit.py",
+      "privacy:host_r730xd,tool_r730xd_slot"
+    ],
+    [
+      "r11_codex/codex.pid",
+      "excluded_ext:.pid"
+    ],
+    [
+      "r11_codex/codex_prompt.txt",
+      "privacy:home_path,host_r730xd,host_devbox1,tool_r730xd_slot,ip_vtc"
+    ],
+    [
+      "r11_codex/codex_run.log",
+      "excluded_ext:.log"
+    ],
+    [
+      "r11_codex/run.sh",
+      "privacy:host_r730xd,tool_r730xd_slot"
+    ]
+  ],
+  "py_syntax_errors": [],
+  "json_errors": [],
+  "scan": {
+    "file_count": 99,
+    "total_bytes": 562982,
+    "lean_files": 6,
+    "privacy_hits": [],
+    "binary_hits": [],
+    "lean_hits": []
+  },
+  "replay": {
+    "status": "SYNTAX_AND_JSON_PASS",
+    "detail": "py_checked=39 err=0, json_checked=12 err=0; upstream cold audit receipts all_passed=True."
+  }
+}
